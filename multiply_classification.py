@@ -12,11 +12,12 @@ from streamlit_option_menu import option_menu
 #loan model 
 loan_model = pickle.load(open('loan_model.sav','rb'))
 ridingmower_model = pickle.load(open('RidingMowers_model.sav','rb'))
+bmi_model = pickle.load(open('bmi_model.sav','rb'))
 
 with st.sidebar:
     selected = option_menu(
         'Classification',
-        ['Loan',"RidingMowers"])
+        ['Loan',"RidingMowers", "BMI"])
     
     
 if(selected == 'RidingMowers'):
@@ -80,3 +81,35 @@ if(selected == 'Loan'):
             loan_predict ='Accept'
     st.success(loan_predict)
 
+if(selected == 'BMI'):
+    st.title('BMI Classification')
+
+    Gender = st.selectbox('Gender', ['Male','Female'])
+    Height = st.text_input('Height (cm)')
+    Weight = st.text_input('Weight (kg)')
+
+    bmi_predict = ''
+
+    if st.button('Predict'):
+
+        if Gender == 'Male':
+            Gender = 1
+        else:
+            Gender = 0
+
+        bmi_predict = bmi_model.predict([[
+            float(Gender),
+            float(Height),
+            float(Weight)
+        ]])
+
+        if bmi_predict[0] == 0:
+            bmi_predict = 'Underweight'
+        elif bmi_predict[0] == 1:
+            bmi_predict = 'Normal'
+        elif bmi_predict[0] == 2:
+            bmi_predict = 'Overweight'
+        else:
+            bmi_predict = 'Obesity'
+
+    st.success('Predicted BMI Category: ' + bmi_predict)
